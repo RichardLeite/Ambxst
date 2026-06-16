@@ -151,15 +151,31 @@ MouseArea {
         }
     }
 
+function resolveTrayIconSource(iconName) {
+        const normalizedIconName = iconName ? iconName.toString() : "";
+        if (!normalizedIconName.includes("spotify")) {
+            return iconName;
+        }
+
+        const candidates = [
+            "com.spotify.Client",
+            "spotify-client",
+            normalizedIconName
+        ];
+
+        for (let i = 0; i < candidates.length; i++) {
+            const resolvedPath = Quickshell.iconPath(candidates[i], true);
+            if (resolvedPath.length > 0) {
+                return resolvedPath;
+            }
+        }
+
+        return iconName;
+    }
+
     IconImage {
         id: trayIcon
-        source: {
-            const iconPath = root.item.icon.toString();
-            if (iconPath.includes("spotify")) {
-                return Quickshell.iconPath("spotify-client");
-            }
-            return root.item.icon;
-        }
+         source: root.resolveTrayIconSource(root.item.icon)
         anchors.centerIn: parent
         width: parent.width
         height: parent.height
